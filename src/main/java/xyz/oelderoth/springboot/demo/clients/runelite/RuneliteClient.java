@@ -3,6 +3,8 @@ package xyz.oelderoth.springboot.demo.clients.runelite;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -25,31 +27,43 @@ public class RuneliteClient
 	@Qualifier("runeliteRestClient")
 	private RestClient client;
 
-	public Optional<RuneliteItemMappingDto> getItemMapping(int itemId) {
-		log.debug("Retrieving item mapping for item: {}", itemId);
+	public Optional<Map<Integer, RuneliteItemMappingDto>> getItemMappings() {
+		log.debug("Retrieving all item mapping from Runelite API");
 
 		var response = client.get().uri(MAPPING_ENDPOINT).retrieve().toEntity(new ParameterizedTypeReference<List<RuneliteItemMappingDto>>() {});
 		if (response.getStatusCode() != HttpStatus.OK) {
-			log.error("Received StatusCode {} from Runelite API while retrieving mapping", response.getStatusCode());
+			log.error("Received from Runelite API while retrieving all mappings, statusCode={}", response.getStatusCode());
 			return Optional.empty();
 		}
 
 		return Optional.ofNullable(response.getBody())
-			.flatMap(it -> it.stream().filter((mapping) -> mapping.id() == itemId).findFirst());
+			.map(it ->
+				it.stream().collect(
+					Collectors.toMap(RuneliteItemMappingDto::id, Function.identity())
+				)
+			);
 	}
 
-	public Optional<RuneliteLatestPriceDto> getLatestPrice(int itemId) {
-		log.debug("Retrieving latest price for item: {}", itemId);
+	public Optional<RuneliteLatestPriceResponseDto> getLatestPrices() {
+		log.debug("Retrieving latest price from Runelite API for all items");
 
 		var response = client.get().uri(LATEST_PRICE_ENDPOINT).retrieve().toEntity(new ParameterizedTypeReference<RuneliteLatestPriceResponseDto>() {});
 		if (response.getStatusCode() != HttpStatus.OK) {
-			log.error("Received StatusCode {} from Runelite API while retrieving latest price", response.getStatusCode());
+			log.error("Received error from Runelite API while retrieving all latest price, statusCode={}", response.getStatusCode());
 			return Optional.empty();
 		}
 
-		var stringId = String.valueOf(itemId);
+		return Optional.ofNullable(response.getBody());
+	}
 
-		return Optional.ofNullable(response.getBody())
-			.map(it -> it.data().get(stringId));
+	public Optional<RuneliteItemMappingDto> getItemMapping(int itemId) {
+		var mappings = getItemMappings();
+		return mappings.map(it -> it.get(itemId));
+	}
+
+
+	public Optional<RuneliteLatestPriceDto> getLatestPrice(int itemId) {
+		var prices = getLatestPrices();
+		return prices.map(it -> it.data().get(String.valueOf(itemId)));
 	}
 }
