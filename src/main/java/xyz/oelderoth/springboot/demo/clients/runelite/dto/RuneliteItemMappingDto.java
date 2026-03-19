@@ -1,15 +1,16 @@
 package xyz.oelderoth.springboot.demo.clients.runelite.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.annotation.Nullable;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ItemMappingResponse(
+public record RuneliteItemMappingDto(
 	int id,
 	String name,
 	String examine,
 	boolean members,
-	int value,
-	int highalch,
-	int lowalch,
-	int buyLimit
+	@Nullable Integer value,
+	@Nullable Integer highalch,
+	@Nullable Integer lowalch,
+	@Nullable Integer buyLimit
 ) {}
