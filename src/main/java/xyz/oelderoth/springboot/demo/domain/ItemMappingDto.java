@@ -1,4 +1,4 @@
-package xyz.oelderoth.springboot.demo.dto;
+package xyz.oelderoth.springboot.demo.domain;
 
 import jakarta.annotation.Nullable;
 

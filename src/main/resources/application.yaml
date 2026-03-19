@@ -15,6 +15,10 @@ management:
       enabled: true
     metrics:
       enabled: true
+  metrics:
+    web:
+      server:
+        auto-time-requests: true
 
 runelite:
   host: "https://prices.runescape.wiki/"
