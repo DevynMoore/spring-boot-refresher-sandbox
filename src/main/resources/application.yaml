@@ -15,3 +15,6 @@ management:
       enabled: true
     metrics:
       enabled: true
+
+runelite:
+  host: "https://prices.runescape.wiki/"
